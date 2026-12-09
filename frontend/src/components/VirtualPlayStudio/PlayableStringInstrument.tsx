@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sparkles, Sliders, Volume2, Music } from 'lucide-react';
+import { Sliders } from 'lucide-react';
 import { Instrument, NoteDefinition } from '../../types';
 import { soundEngine } from '../../services/soundEngine';
 
@@ -12,46 +12,23 @@ export const PlayableStringInstrument: React.FC<PlayableStringInstrumentProps> =
   const [meendBend, setMeendBend] = useState<number>(0);
   const lastPluckedTimeRef = useRef<{ [key: string]: number }>({});
 
-  // Exactly 4 Fixed Classical Strings (Kharaj, Pancham, Madhya Sa, Taar Sa / Chikari)
   const fixedFourStrings: NoteDefinition[] = [
-    {
-      sargam: 'Kharaj (Mandra Sa)',
-      western: 'C3',
-      frequency: 130.81,
-      keyboardKey: '1'
-    },
-    {
-      sargam: 'Pancham (Pa)',
-      western: 'G3',
-      frequency: 196.00,
-      keyboardKey: '2'
-    },
-    {
-      sargam: 'Madhya Sa (Sa)',
-      western: 'C4',
-      frequency: 261.63,
-      keyboardKey: '3'
-    },
-    {
-      sargam: 'Taar Sa / Chikari (Sa\')',
-      western: 'C5',
-      frequency: 523.25,
-      keyboardKey: '4'
-    }
+    { sargam: 'Kharaj (Mandra Sa)', western: 'C3', frequency: 130.81, keyboardKey: '1' },
+    { sargam: 'Pancham (Pa)', western: 'G3', frequency: 196.0, keyboardKey: '2' },
+    { sargam: 'Madhya Sa (Sa)', western: 'C4', frequency: 261.63, keyboardKey: '3' },
+    { sargam: "Taar Sa / Chikari (Sa')", western: 'C5', frequency: 523.25, keyboardKey: '4' },
   ];
 
-  // String Gauge Specs (thickness & styling for the 4 strings)
   const stringSpecs = [
-    { name: 'String 1 (Kharaj)', thickness: 'h-2 sm:h-2.5', color: 'from-amber-700 via-amber-400 to-amber-600', wire: 'Heavy Wound Bronze' },
-    { name: 'String 2 (Pancham)', thickness: 'h-1.5 sm:h-2', color: 'from-amber-600 via-yellow-200 to-amber-500', wire: 'Medium Brass Core' },
-    { name: 'String 3 (Madhya Sa)', thickness: 'h-1 sm:h-1.5', color: 'from-neutral-400 via-white to-neutral-300', wire: 'Polished Steel Melody' },
-    { name: 'String 4 (Chikari)', thickness: 'h-0.5 sm:h-1', color: 'from-slate-200 via-white to-slate-100', wire: 'Fine Resonant Silver' }
+    { thickness: 'h-[4px]', color: 'bg-[#a67c52]', wire: 'Wound bronze' },
+    { thickness: 'h-[3px]', color: 'bg-[#d4a359]', wire: 'Brass core' },
+    { thickness: 'h-[2px]', color: 'bg-[#d6d1c7]', wire: 'Polished steel' },
+    { thickness: 'h-[1.5px]', color: 'bg-[#efe9de]', wire: 'Resonant silver' },
   ];
 
   const handlePluck = (note: NoteDefinition) => {
     const now = Date.now();
     const lastTime = lastPluckedTimeRef.current[note.western] || 0;
-    // Debounce rapid re-triggers on the exact same string (70ms)
     if (now - lastTime < 70) return;
     lastPluckedTimeRef.current[note.western] = now;
 
@@ -64,15 +41,9 @@ export const PlayableStringInstrument: React.FC<PlayableStringInstrumentProps> =
     setActiveStrings((prev) => ({ ...prev, [note.western]: true }));
     setTimeout(() => {
       setActiveStrings((prev) => ({ ...prev, [note.western]: false }));
-    }, 400);
+    }, 360);
   };
 
-  // Hover & Pointer Gliding (Strumming without clicking)
-  const handleStringHover = (note: NoteDefinition) => {
-    handlePluck(note);
-  };
-
-  // Touch Move Strumming on Mobile
   const handleTouchMove = (e: React.TouchEvent) => {
     const touch = e.touches[0];
     if (!touch) return;
@@ -92,12 +63,10 @@ export const PlayableStringInstrument: React.FC<PlayableStringInstrumentProps> =
     }
   };
 
-  // Keyboard shortcut listener (1, 2, 3, 4)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.repeat) return;
-      const key = e.key;
-      const num = parseInt(key);
+      const num = parseInt(e.key, 10);
       if (!isNaN(num) && num >= 1 && num <= 4) {
         handlePluck(fixedFourStrings[num - 1]);
       }
@@ -108,41 +77,21 @@ export const PlayableStringInstrument: React.FC<PlayableStringInstrumentProps> =
   }, [meendBend, instrument]);
 
   return (
-    <div className="space-y-4 max-w-xl w-full mx-auto select-none touch-manipulation">
-      
-      {/* Studio Instrument Card */}
-      <div className="bg-[#12141a]/90 border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
-        
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-white text-xs font-semibold">
-            <Music className="w-3.5 h-3.5 text-white" />
-            <span>4-String Timbre Studio</span>
+    <div className="max-w-2xl w-full mx-auto">
+      <div className="bg-[#1c1a18] border border-[#efe9de]/[0.08] rounded-[16px] p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#efe9de]/[0.08]">
+          <div>
+            <h3 className="font-serif text-[24px] leading-tight text-[#efe9de]">
+              {instrument.name} strings
+            </h3>
+            <p className="text-[13px] text-[#aaa398] mt-0.5">
+              Hover, tap, or press keys 1 through 4 to pluck each string.
+            </p>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-            <span>Hover to Strum Active</span>
-          </div>
-        </div>
-
-        <div className="space-y-1 text-left">
-          <h3 className="font-serif text-xl sm:text-2xl font-bold text-white">
-            {instrument.name}
-          </h3>
-          <p className="text-xs text-[#9da4b0] leading-relaxed">
-            Glide or hover your cursor across the 4 taut acoustic strings below to play notes and glissando strums in real time.
-          </p>
-        </div>
-
-        {/* Microtonal Meend / Pitch Deflection Slider */}
-        <div className="py-2.5 px-3 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sliders className="w-3.5 h-3.5 text-white" />
-            <span className="text-[11px] font-bold text-white">Meend Gamaka Bend:</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono font-bold text-white">+{meendBend.toFixed(1)} ST</span>
+          <div className="flex items-center gap-3 bg-[#161513] px-3 py-2 rounded-[10px] border border-[#efe9de]/[0.06] shrink-0">
+            <Sliders className="w-3.5 h-3.5 text-[#8a847a] stroke-[1.5]" />
+            <span className="text-[12px] text-[#aaa398]">Meend</span>
             <input
               type="range"
               min="0"
@@ -150,15 +99,18 @@ export const PlayableStringInstrument: React.FC<PlayableStringInstrumentProps> =
               step="0.1"
               value={meendBend}
               onChange={(e) => setMeendBend(parseFloat(e.target.value))}
-              className="w-24 sm:w-32 h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white"
+              aria-label="Meend pitch bend"
+              className="w-20 h-1 bg-[#262421] rounded-full appearance-none cursor-pointer accent-[#d4a359]"
             />
+            <span className="text-[12px] font-mono text-[#efe9de] tabular-nums w-12 text-right">
+              +{meendBend.toFixed(1)}
+            </span>
           </div>
         </div>
 
-        {/* 🪕 4 FIXED ACOUSTIC STRINGS (Hover to Produce Sound) */}
         <div
           onTouchMove={handleTouchMove}
-          className="space-y-3 sm:space-y-4 py-3 bg-[#08090c] border border-white/10 rounded-2xl p-3 sm:p-4 shadow-inner"
+          className="space-y-3 bg-[#12110f] border border-[#efe9de]/[0.08] rounded-[12px] p-3 sm:p-4"
         >
           {fixedFourStrings.map((note, index) => {
             const isVibrating = activeStrings[note.western];
@@ -168,67 +120,44 @@ export const PlayableStringInstrument: React.FC<PlayableStringInstrumentProps> =
               <div
                 key={note.western}
                 data-string-note={note.western}
-                onMouseEnter={() => handleStringHover(note)}
-                onPointerEnter={() => handleStringHover(note)}
-                className={`relative flex items-center gap-3 sm:gap-4 py-4 sm:py-5 px-3 sm:px-4 rounded-xl border transition-all cursor-crosshair group ${
+                onMouseEnter={() => handlePluck(note)}
+                onClick={() => handlePluck(note)}
+                className={`flex items-center gap-4 py-4 px-4 rounded-[10px] border transition-colors duration-150 cursor-pointer select-none ${
                   isVibrating
-                    ? 'bg-white/15 border-white/60 shadow-xl shadow-white/10'
-                    : 'bg-white/[0.02] hover:bg-white/[0.08] border-white/10 hover:border-white/30'
+                    ? 'bg-[#262421] border-[#d4a359]/60'
+                    : 'bg-[#161513] hover:bg-[#1f1d1a] border-[#efe9de]/[0.06]'
                 }`}
               >
-                {/* Note Sargam & Pitch Readout */}
-                <div className="w-24 sm:w-28 text-left">
-                  <div className="flex items-center gap-1.5">
-                    <span className={`font-mono text-sm sm:text-base font-extrabold ${
-                      isVibrating ? 'text-white' : 'text-[#d6d9e0] group-hover:text-white'
-                    }`}>
+                <div className="w-28 shrink-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[14px] font-medium text-[#efe9de]">
                       {note.western}
                     </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/60 text-[#8e95a5] border border-white/10">
-                      [{index + 1}]
+                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#12110f] text-[#8a847a] border border-[#efe9de]/[0.08]">
+                      {index + 1}
                     </span>
                   </div>
-                  <span className="text-[10px] sm:text-[11px] font-serif font-medium text-[#9da4b0] block truncate">
+                  <span className="text-[12px] text-[#8a847a] block truncate mt-0.5">
                     {note.sargam}
                   </span>
                 </div>
 
-                {/* Dynamic Vibrating Acoustic String Wire */}
-                <div className="flex-1 relative h-8 flex items-center justify-center overflow-hidden">
-                  {/* Outer Glow on Vibration */}
-                  {isVibrating && (
-                    <div className="absolute inset-0 bg-white/10 rounded-full blur-md animate-pulse" />
-                  )}
-
-                  {/* Physical String Wire */}
+                <div className="flex-1 relative h-6 flex items-center">
                   <div
-                    className={`w-full rounded-full transition-all duration-75 bg-gradient-to-r ${spec.color} ${spec.thickness} ${
-                      isVibrating
-                        ? 'scale-y-125 shadow-[0_0_18px_#ffffff] -translate-y-0.5 animate-pulse'
-                        : 'group-hover:opacity-100 opacity-80'
+                    className={`w-full rounded-full transition-transform duration-100 ${spec.color} ${spec.thickness} ${
+                      isVibrating ? 'scale-y-150' : ''
                     }`}
                   />
                 </div>
 
-                {/* Wire Gauge Badge */}
-                <div className="text-right hidden sm:block">
-                  <span className="text-[9px] font-mono text-[#646c7c] uppercase font-semibold">
-                    {spec.wire}
-                  </span>
-                </div>
+                <span className="hidden sm:inline text-[11px] font-mono text-[#8a847a] shrink-0">
+                  {spec.wire}
+                </span>
               </div>
             );
           })}
         </div>
-
-        {/* Hover Hint Info */}
-        <div className="flex items-center justify-between text-[11px] text-[#646c7c] font-mono pt-2 border-t border-white/10">
-          <span>✨ Hover cursor or swipe across to strum</span>
-          <span>Keys [1] [2] [3] [4]</span>
-        </div>
-
       </div>
-
     </div>
   );
 };

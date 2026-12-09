@@ -5,7 +5,7 @@ interface AudioVisualizerProps {
   height?: number;
 }
 
-export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ height = 110 }) => {
+export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ height = 96 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -18,18 +18,16 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ height = 110 }
 
     const render = () => {
       const analyser = soundEngine.getAnalyser();
-      
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       if (!analyser) {
-        // Draw idle subtle sine wave
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.2)';
+        ctx.strokeStyle = 'rgba(212, 163, 89, 0.25)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         const midY = canvas.height / 2;
         ctx.moveTo(0, midY);
-        for (let x = 0; x < canvas.width; x += 5) {
-          const y = midY + Math.sin(x * 0.03 + Date.now() * 0.002) * 4;
+        for (let x = 0; x < canvas.width; x += 6) {
+          const y = midY + Math.sin(x * 0.025 + Date.now() * 0.002) * 3;
           ctx.lineTo(x, y);
         }
         ctx.stroke();
@@ -47,39 +45,24 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ height = 110 }
       const width = canvas.width;
       const h = canvas.height;
 
-      // 1. Draw FFT Frequency Spectrum Bars (Crisp monochrome & subtle white/silver glow)
-      const barCount = 48;
-      const barWidth = (width / barCount) - 2;
+      const barCount = 56;
+      const barWidth = width / barCount - 2;
       const step = Math.floor(bufferLength / barCount);
 
       for (let i = 0; i < barCount; i++) {
         const value = dataArray[i * step];
         const percent = value / 255;
-        const barHeight = percent * (h * 0.75);
+        const barHeight = percent * (h * 0.72);
 
         const x = i * (barWidth + 2);
         const y = h - barHeight;
 
-        const grad = ctx.createLinearGradient(0, y, 0, h);
-        grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-        grad.addColorStop(0.5, 'rgba(200, 210, 230, 0.4)');
-        grad.addColorStop(1, 'rgba(255, 255, 255, 0.05)');
-
-        ctx.fillStyle = grad;
+        ctx.fillStyle = percent > 0.55 ? 'rgba(212, 163, 89, 0.75)' : 'rgba(239, 233, 222, 0.22)';
         ctx.fillRect(x, y, barWidth, barHeight);
-
-        // Top cap glow
-        if (barHeight > 5) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-          ctx.fillRect(x, y, barWidth, 2);
-        }
       }
 
-      // 2. Draw Oscilloscope Waveform Line Overlay
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.shadowBlur = 6;
-      ctx.shadowColor = 'rgba(255, 255, 255, 0.6)';
+      ctx.strokeStyle = 'rgba(239, 233, 222, 0.7)';
       ctx.beginPath();
 
       const sliceWidth = width / bufferLength;
@@ -88,19 +71,12 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ height = 110 }
       for (let i = 0; i < bufferLength; i++) {
         const v = timeDomainArray[i] / 128.0;
         const lineY = (v * h) / 2;
-
-        if (i === 0) {
-          ctx.moveTo(lineX, lineY);
-        } else {
-          ctx.lineTo(lineX, lineY);
-        }
-
+        if (i === 0) ctx.moveTo(lineX, lineY);
+        else ctx.lineTo(lineX, lineY);
         lineX += sliceWidth;
       }
 
       ctx.stroke();
-      ctx.shadowBlur = 0; // reset shadow
-
       animationId = requestAnimationFrame(render);
     };
 
@@ -112,11 +88,10 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ height = 110 }
   }, []);
 
   return (
-    <div className="relative w-full rounded-xl overflow-hidden bg-[#0c0d12] border border-white/10 p-2 shadow-inner">
-      <div className="absolute top-2 left-3 flex items-center gap-2 pointer-events-none z-10">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        <span className="text-[10px] font-mono uppercase font-bold text-[#8e95a5]">
-          Real-Time Acoustic Spectrum & FFT Waveform
+    <div className="relative w-full rounded-[12px] overflow-hidden bg-[#12110f] border border-[#efe9de]/[0.08] p-2">
+      <div className="absolute top-2.5 left-3.5 pointer-events-none z-10">
+        <span className="text-[11px] font-mono text-[#8a847a]">
+          Acoustic spectrum
         </span>
       </div>
       <canvas

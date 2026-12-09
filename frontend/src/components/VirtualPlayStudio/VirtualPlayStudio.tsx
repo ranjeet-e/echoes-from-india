@@ -1,18 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Music, 
-  Mic, 
-  Square, 
-  Play, 
-  Download, 
-  Radio, 
-  Sparkles, 
-  Layers, 
-  Volume2,
+import {
+  Music2,
+  Mic,
+  Square,
+  Download,
+  Radio,
   Gamepad2,
-  BookOpen,
   Brain,
-  Camera
+  Camera,
 } from 'lucide-react';
 import { HISTORICAL_INSTRUMENTS } from '../../data/instrumentsData';
 import { Instrument } from '../../types';
@@ -24,7 +19,6 @@ import { AudioVisualizer } from './AudioVisualizer';
 import { audioRecorder } from '../../services/audioRecorder';
 import { ActiveTab } from '../Navbar';
 import { EchoMatchGame } from '../RhythmGame/EchoMatchGame';
-
 import { InteractiveGestureStringInstrument } from './InteractiveGestureStringInstrument';
 
 interface VirtualPlayStudioProps {
@@ -47,7 +41,6 @@ export const VirtualPlayStudio: React.FC<VirtualPlayStudioProps> = ({
   const [recordingDuration, setRecordingDuration] = useState(0);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
 
-  // Recording Timer
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isRecording) {
@@ -84,172 +77,139 @@ export const VirtualPlayStudio: React.FC<VirtualPlayStudioProps> = ({
 
   return (
     <div className="space-y-6">
-      
-      {/* Real-time Spectrum Visualizer */}
-      <AudioVisualizer height={100} />
+      <AudioVisualizer height={92} />
 
-      {/* Top Header & Instrument Switcher */}
-      <div className="bg-[#12141a]/90 border border-white/10 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
-        
+      {/* Studio Control Bar */}
+      <div className="bg-[#1c1a18] border border-[#efe9de]/[0.08] rounded-[16px] p-5 sm:p-6 space-y-5">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-              <span className="text-xs uppercase font-mono font-bold text-white">
-                Interactive Organological Play Engine
-              </span>
-            </div>
-            <h2 className="font-serif text-2xl lg:text-3xl font-bold text-white">
-              Virtual Play Studio: {currentInstrument.name}
+          <div className="space-y-1">
+            <h2 className="font-serif text-[28px] sm:text-[32px] leading-[1.12] text-[#efe9de]">
+              Play Studio: {currentInstrument.name}
             </h2>
-            <p className="text-xs text-[#9da4b0] mt-0.5">
-              {currentInstrument.categoryLabel} • Modeled Timbre: <strong>{currentInstrument.acousticProfile.timbreType}</strong>
+            <p className="text-[13px] text-[#aaa398]">
+              {currentInstrument.categoryLabel.split('(')[0].trim()} · {currentInstrument.acousticProfile.timbreType.replace(/_/g, ' ')}
             </p>
           </div>
 
-          {/* Performance Recorder & Accompaniment Controls */}
           <div className="flex items-center flex-wrap gap-2 w-full md:w-auto">
-            {/* Record / Stop Button */}
             {!isRecording ? (
               <button
+                type="button"
                 onClick={handleStartRecord}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-200 text-xs font-bold transition-all shadow-sm touch-manipulation"
+                className="h-9 px-3.5 rounded-[8px] bg-[#161513] border border-[#efe9de]/[0.08] hover:border-[#e5484d]/50 text-[#efe9de] text-[12px] font-medium flex items-center gap-2 transition-colors duration-150 cursor-pointer"
               >
-                <Mic className="w-3.5 h-3.5 text-red-400" />
+                <Mic className="w-3.5 h-3.5 text-[#e5484d] stroke-[1.5]" />
                 <span>Record</span>
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handleStopRecord}
-                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold transition-all shadow-md animate-pulse touch-manipulation"
+                className="h-9 px-3.5 rounded-[8px] bg-[#e5484d] text-white text-[12px] font-medium flex items-center gap-2 cursor-pointer tabular-nums"
               >
-                <Square className="w-3.5 h-3.5" />
-                <span>Stop ({formatTimer(recordingDuration)})</span>
+                <Square className="w-3.5 h-3.5 stroke-[1.5]" />
+                <span>Stop {formatTimer(recordingDuration)}</span>
               </button>
             )}
 
-            {/* Tanpura Accompaniment */}
             <button
+              type="button"
               onClick={onToggleDrone}
-              className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all touch-manipulation ${
+              className={`h-9 px-3.5 rounded-[8px] text-[12px] font-medium border flex items-center gap-2 transition-colors duration-150 cursor-pointer ${
                 isDroneActive
-                  ? 'bg-white text-black border-white shadow-md'
-                  : 'bg-white/5 border-white/10 text-[#9da4b0] hover:bg-white/10 hover:text-white'
+                  ? 'bg-[#d4a359] text-[#12110f] border-[#d4a359]'
+                  : 'bg-[#161513] border-[#efe9de]/[0.08] text-[#aaa398] hover:text-[#efe9de]'
               }`}
             >
-              <Radio className="w-3.5 h-3.5" />
-              <span>{isDroneActive ? 'Tanpura: ON' : 'Tanpura: OFF'}</span>
+              <Radio className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>{isDroneActive ? 'Tanpura on' : 'Tanpura off'}</span>
             </button>
 
-            {/* Jump to Echo Match Memory Game */}
             <button
-              onClick={() => setStudioMode('echo')}
-              className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-all touch-manipulation cursor-pointer ${
-                studioMode === 'echo'
-                  ? 'bg-amber-400 text-black border-amber-300 shadow-md'
-                  : 'bg-white/10 hover:bg-white/15 border-white/10 text-white'
-              }`}
-            >
-              <Brain className="w-3.5 h-3.5" />
-              <span>Echo Match</span>
-            </button>
-
-            {/* Jump to Piano Tiles Rhythm Game */}
-            <button
+              type="button"
               onClick={() => onNavigate('game')}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-xs font-bold touch-manipulation cursor-pointer"
+              className="h-9 px-3.5 rounded-[8px] bg-[#161513] border border-[#efe9de]/[0.08] hover:bg-[#262421] text-[#efe9de] text-[12px] font-medium flex items-center gap-2 transition-colors duration-150 cursor-pointer"
             >
-              <Gamepad2 className="w-3.5 h-3.5" />
+              <Gamepad2 className="w-3.5 h-3.5 stroke-[1.5]" />
               <span>Piano Tiles</span>
             </button>
           </div>
         </div>
 
-        {/* Recorded Audio Playback Bar */}
         {recordedAudioUrl && (
-          <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fade-in">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-white" />
-              <span className="text-xs font-bold text-white">
-                Recording Complete!
-              </span>
-            </div>
+          <div className="bg-[#161513] border border-[#efe9de]/[0.08] rounded-[10px] p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <span className="text-[13px] font-medium text-[#efe9de]">
+              Recording ready
+            </span>
             <div className="flex items-center gap-3 w-full sm:w-auto justify-between">
-              <audio src={recordedAudioUrl} controls className="h-8 max-w-[200px]" />
+              <audio src={recordedAudioUrl} controls className="h-8 max-w-[220px]" />
               <a
                 href={recordedAudioUrl}
                 download={`${currentInstrument.id}-performance.webm`}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-black text-xs font-bold hover:bg-neutral-200"
+                className="h-8 px-3 rounded-[8px] bg-[#efe9de] text-[#12110f] text-[12px] font-medium flex items-center gap-1.5 hover:bg-white"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 stroke-[1.5]" />
                 <span>Save</span>
               </a>
             </div>
           </div>
         )}
 
-        {/* Mode Selector & Instrument Quick Switcher Strip */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-white/5">
-          
-          {/* Studio Mode Selector Pills */}
-          <div className="flex items-center flex-wrap gap-2">
+        {/* Mode Segmented Control & Instrument Selector */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-3 border-t border-[#efe9de]/[0.08]">
+          <div className="inline-flex items-center p-1 rounded-[10px] bg-[#12110f] border border-[#efe9de]/[0.08] self-start">
             <button
+              type="button"
               onClick={() => setStudioMode('play')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`h-8 px-3 rounded-[8px] text-[12px] font-medium flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                 studioMode === 'play'
-                  ? 'bg-white text-black shadow-sm'
-                  : 'bg-white/5 text-[#9da4b0] hover:bg-white/10 hover:text-white border border-white/5'
+                  ? 'bg-[#262421] text-[#efe9de]'
+                  : 'text-[#8a847a] hover:text-[#efe9de]'
               }`}
             >
-              <Music className="w-3.5 h-3.5" />
-              <span>Tactile Studio</span>
+              <Music2 className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>Tactile</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setStudioMode('gesture')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`h-8 px-3 rounded-[8px] text-[12px] font-medium flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                 studioMode === 'gesture'
-                  ? 'bg-emerald-400 text-black shadow-sm font-black'
-                  : 'bg-white/5 text-[#9da4b0] hover:bg-white/10 hover:text-white border border-white/5'
+                  ? 'bg-[#262421] text-[#efe9de]'
+                  : 'text-[#8a847a] hover:text-[#efe9de]'
               }`}
             >
-              <Camera className="w-3.5 h-3.5" />
-              <span>AI Hand Tracking</span>
+              <Camera className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>Hand tracking</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setStudioMode('echo')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`h-8 px-3 rounded-[8px] text-[12px] font-medium flex items-center gap-1.5 transition-colors duration-150 cursor-pointer ${
                 studioMode === 'echo'
-                  ? 'bg-amber-400 text-black shadow-sm font-black'
-                  : 'bg-white/5 text-[#9da4b0] hover:bg-white/10 hover:text-white border border-white/5'
+                  ? 'bg-[#262421] text-[#efe9de]'
+                  : 'text-[#8a847a] hover:text-[#efe9de]'
               }`}
             >
-              <Brain className="w-3.5 h-3.5" />
+              <Brain className="w-3.5 h-3.5 stroke-[1.5]" />
               <span>Echo Match</span>
-            </button>
-
-            <button
-              onClick={() => onNavigate('game')}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-[#9da4b0] hover:bg-white/10 hover:text-white bg-white/5 border border-white/5 transition-all cursor-pointer"
-            >
-              <Gamepad2 className="w-3.5 h-3.5" />
-              <span>Piano Tiles</span>
             </button>
           </div>
 
-          {/* Instrument Quick Switcher Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             {HISTORICAL_INSTRUMENTS.map((inst) => {
               const isSelected = inst.id === currentInstrument.id;
               return (
                 <button
                   key={inst.id}
+                  type="button"
                   onClick={() => onSelectInstrument(inst)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
+                  className={`h-8 px-3 rounded-[8px] text-[12px] font-medium whitespace-nowrap border transition-colors duration-150 cursor-pointer shrink-0 ${
                     isSelected
-                      ? 'bg-white text-black border-white font-bold shadow-sm'
-                      : 'bg-white/5 text-[#9da4b0] border-white/5 hover:bg-white/10 hover:text-white'
+                      ? 'bg-[#efe9de] text-[#12110f] border-[#efe9de]'
+                      : 'bg-[#161513] text-[#aaa398] border-[#efe9de]/[0.08] hover:text-[#efe9de]'
                   }`}
                 >
                   {inst.name}
@@ -257,12 +217,9 @@ export const VirtualPlayStudio: React.FC<VirtualPlayStudioProps> = ({
               );
             })}
           </div>
-
         </div>
-
       </div>
 
-      {/* Mode 1: AI Webcam Hand Tracking String Instrument */}
       {studioMode === 'gesture' && (
         <InteractiveGestureStringInstrument
           instrument={currentInstrument}
@@ -271,7 +228,6 @@ export const VirtualPlayStudio: React.FC<VirtualPlayStudioProps> = ({
         />
       )}
 
-      {/* Mode 2: Echo Match Memory Game */}
       {studioMode === 'echo' && (
         <EchoMatchGame
           currentInstrument={currentInstrument}
@@ -283,7 +239,6 @@ export const VirtualPlayStudio: React.FC<VirtualPlayStudioProps> = ({
         />
       )}
 
-      {/* Mode 3: Specialized Tactile Play Interface based on Organological Type */}
       {studioMode === 'play' && (
         <>
           {currentInstrument.playInterface.type === 'strings' && (
@@ -303,7 +258,6 @@ export const VirtualPlayStudio: React.FC<VirtualPlayStudioProps> = ({
           )}
         </>
       )}
-
     </div>
   );
 };

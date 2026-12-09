@@ -1,14 +1,14 @@
 import React from 'react';
-import { 
-  Sparkles, 
-  BookOpen, 
-  Music, 
-  Gamepad2, 
-  Library, 
-  MonitorPlay, 
-  Volume2, 
-  VolumeX, 
-  Radio 
+import {
+  ScanLine,
+  Music2,
+  Gamepad2,
+  BookOpen,
+  Library,
+  Monitor,
+  Volume2,
+  VolumeX,
+  Radio,
 } from 'lucide-react';
 import { soundEngine } from '../services/soundEngine';
 
@@ -23,6 +23,15 @@ interface NavbarProps {
   onVolumeChange: (vol: number) => void;
 }
 
+const NAV_ITEMS: { id: ActiveTab; label: string; icon: React.FC<{ className?: string }> }[] = [
+  { id: 'scanner', label: 'Discover', icon: ScanLine },
+  { id: 'studio', label: 'Studio', icon: Music2 },
+  { id: 'game', label: 'Games', icon: Gamepad2 },
+  { id: 'archive', label: 'Museum', icon: Library },
+  { id: 'knowledge', label: 'Dossier', icon: BookOpen },
+  { id: 'kiosk', label: 'Exhibit', icon: Monitor },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
@@ -31,75 +40,81 @@ export const Navbar: React.FC<NavbarProps> = ({
   masterVolume,
   onVolumeChange,
 }) => {
-  const navItems: { id: ActiveTab; label: string; icon: React.FC<{ className?: string }> }[] = [
-    { id: 'scanner', label: 'AI Scanner', icon: Sparkles },
-    { id: 'game', label: 'Rhythm Game', icon: Gamepad2 },
-    { id: 'studio', label: 'Studio', icon: Music },
-    { id: 'knowledge', label: 'Dossier', icon: BookOpen },
-    { id: 'archive', label: 'Museum', icon: Library },
-    { id: 'kiosk', label: 'Kiosk', icon: MonitorPlay },
-  ];
+  const handleTabChange = (id: ActiveTab) => {
+    setActiveTab(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
-    <div className="fixed bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-[calc(100vw-16px)] sm:max-w-max px-1 pointer-events-auto">
-      <nav className="flex items-center justify-between sm:justify-center gap-1 sm:gap-2 bg-[#12141a]/95 backdrop-blur-2xl border border-white/10 p-1 sm:p-2 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.95)] max-w-full">
-        
-        {/* Navigation Tab Pills */}
-        <div className="flex items-center justify-around sm:justify-start gap-0.5 sm:gap-1 w-full sm:w-auto">
-          {navItems.map((item) => {
+    <header className="sticky top-0 z-40 w-full bg-[#161513]/90 backdrop-blur-md border-b border-[#efe9de]/[0.08]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+        {/* Brand Wordmark */}
+        <button
+          type="button"
+          onClick={() => handleTabChange('scanner')}
+          className="flex items-center gap-2.5 text-left shrink-0 cursor-pointer group"
+        >
+          <span className="w-2 h-2 rounded-full bg-[#d4a359]" aria-hidden="true" />
+          <span className="font-serif text-[20px] leading-none text-[#efe9de] tracking-[-0.01em] group-hover:text-white transition-colors duration-150">
+            Echoes of India
+          </span>
+        </button>
+
+        {/* Primary Navigation Links (Desktop) */}
+        <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id);
-                  if (item.id !== 'scanner') {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }
-                }}
-                className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer min-w-[44px] sm:min-w-0 ${
+                type="button"
+                onClick={() => handleTabChange(item.id)}
+                className={`flex items-center gap-2 h-9 px-3.5 rounded-lg text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
                   isActive
-                    ? 'bg-white text-black font-bold shadow-md'
-                    : 'text-[#8e95a5] hover:text-white hover:bg-white/5'
+                    ? 'bg-[#262421] text-[#efe9de] shadow-[inset_0_1px_0_rgba(239,233,222,0.1)]'
+                    : 'text-[#8a847a] hover:text-[#efe9de] hover:bg-[#1c1a18]'
                 }`}
-                title={item.label}
               >
-                <Icon className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${isActive ? 'text-black' : 'text-[#8e95a5]'}`} />
-                <span className="text-[9px] sm:text-xs sm:inline">{item.label}</span>
+                <Icon className="w-4 h-4 stroke-[1.5]" />
+                <span>{item.label}</span>
               </button>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Divider */}
-        <div className="h-6 w-[1px] bg-white/10 mx-1 hidden sm:block" />
-
-        {/* Audio Engine Quick Controls */}
-        <div className="hidden sm:flex items-center gap-2 pr-1">
+        {/* Audio & Drone Controls */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={onToggleDrone}
-            title={isDroneActive ? 'Stop Tanpura Drone' : 'Start Tanpura Drone Accompaniment'}
-            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+            title={isDroneActive ? 'Stop Tanpura drone' : 'Start Tanpura drone'}
+            className={`flex items-center gap-2 h-8 px-3 rounded-lg text-[12px] font-medium border transition-colors duration-150 cursor-pointer ${
               isDroneActive
-                ? 'bg-white/20 text-white border-white/40 shadow-sm'
-                : 'bg-white/5 text-[#8e95a5] border-white/10 hover:text-white hover:bg-white/10'
+                ? 'bg-[#d4a359] text-[#12110f] border-[#d4a359]'
+                : 'bg-[#1c1a18] text-[#aaa398] border-[#efe9de]/[0.08] hover:text-[#efe9de] hover:border-[#efe9de]/20'
             }`}
           >
-            <Radio className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">Tanpura</span>
+            <Radio className="w-3.5 h-3.5 stroke-[1.5]" />
+            <span className="hidden sm:inline">Tanpura</span>
           </button>
 
-          <div className="flex items-center gap-1.5 bg-white/5 px-2 py-2 rounded-xl border border-white/10">
-            <button 
+          <div className="flex items-center gap-2 h-8 px-2.5 rounded-lg bg-[#1c1a18] border border-[#efe9de]/[0.08]">
+            <button
+              type="button"
               onClick={() => {
                 const newVol = masterVolume > 0 ? 0 : 0.85;
                 onVolumeChange(newVol);
                 soundEngine.setMasterVolume(newVol);
               }}
-              className="text-[#8e95a5] hover:text-white transition-colors cursor-pointer"
+              aria-label={masterVolume > 0 ? 'Mute audio' : 'Unmute audio'}
+              className="text-[#aaa398] hover:text-[#efe9de] transition-colors duration-150 cursor-pointer"
             >
-              {masterVolume > 0 ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-red-400" />}
+              {masterVolume > 0 ? (
+                <Volume2 className="w-4 h-4 stroke-[1.5]" />
+              ) : (
+                <VolumeX className="w-4 h-4 stroke-[1.5] text-[#e5484d]" />
+              )}
             </button>
             <input
               type="range"
@@ -112,12 +127,38 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onVolumeChange(val);
                 soundEngine.setMasterVolume(val);
               }}
-              className="w-12 h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white hidden lg:block"
+              aria-label="Master volume"
+              className="w-14 h-1 bg-[#262421] rounded-full appearance-none cursor-pointer accent-[#d4a359] hidden sm:block"
             />
           </div>
         </div>
+      </div>
 
+      {/* Mobile Scrollable Tab Strip */}
+      <nav
+        className="md:hidden flex items-center gap-1 px-4 pb-2.5 overflow-x-auto no-scrollbar"
+        aria-label="Mobile navigation"
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleTabChange(item.id)}
+              className={`flex items-center gap-1.5 h-8 px-3 rounded-lg text-[12px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                isActive
+                  ? 'bg-[#262421] text-[#efe9de] border border-[#efe9de]/10'
+                  : 'text-[#8a847a] hover:text-[#efe9de]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
       </nav>
-    </div>
+    </header>
   );
 };

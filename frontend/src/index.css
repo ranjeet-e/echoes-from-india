@@ -4,102 +4,75 @@
 
 @layer base {
   :root {
-    --bg-dark: #0a0b0e;
-    --card-bg: #12141a;
-    --card-border: rgba(255, 255, 255, 0.08);
-    --text-primary: #ffffff;
-    --text-secondary: #9da4b0;
-    --text-muted: #646c7c;
+    --bg-deep: #12110f;
+    --bg-page: #161513;
+    --bg-card: #1c1a18;
+    --bg-raised: #262421;
+    --hairline: rgba(239, 233, 222, 0.08);
+    --text-primary: #efe9de;
+    --text-secondary: #aaa398;
+    --text-muted: #8a847a;
+    --accent: #d4a359;
   }
 
   *, *::before, *::after {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
-    -webkit-touch-callout: none;
   }
 
-  html, body {
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: hidden !important;
-    position: relative;
-    overscroll-behavior: none !important;
-    overscroll-behavior-y: none !important;
-    overscroll-behavior-x: none !important;
-    touch-action: manipulation;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
-  #root {
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: hidden !important;
-    min-height: 100vh;
-    overscroll-behavior: none !important;
+  html {
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: #0a0b0e;
-    color: #f0f2f5;
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Prevent iOS Safari auto-zoom on input/select focus by ensuring font-size is at least 16px */
-  input, select, textarea, button {
-    font-size: 16px !important;
-    touch-action: manipulation;
-  }
-
-  @media (min-width: 640px) {
-    input, select, textarea, button {
-      font-size: inherit !important;
-    }
-  }
-
-  /* Allow text selection only in code blocks or knowledge text if needed */
-  input, textarea {
-    -webkit-user-select: text;
-    user-select: text;
-  }
-
-  canvas {
-    touch-action: none !important;
-    -webkit-user-select: none !important;
-    user-select: none !important;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-serif {
-    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-    letter-spacing: 0.04em;
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-weight: 400;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Minimalist Dark Scrollbar */
+/* Quiet custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0b0e;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(239, 233, 222, 0.14);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(239, 233, 222, 0.28);
+}
+
+/* Hide horizontal scrollbar on Apple/Netflix-style shelves while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

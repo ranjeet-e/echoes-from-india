@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActiveTab } from './Navbar';
-import { Sparkles, Scan, Music2, ArrowRight } from 'lucide-react';
+import { ArrowRight, Play, ScanLine } from 'lucide-react';
+import { HISTORICAL_INSTRUMENTS } from '../data/instrumentsData';
 
 interface HeroSectionProps {
   onNavigate: (tab: ActiveTab) => void;
@@ -8,214 +9,148 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate, onSelectSample }) => {
+  const scrollToScanner = () => {
+    const el = document.getElementById('main-suite-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      onNavigate('scanner');
+    }
+  };
+
+  const curatedShelf = [
+    {
+      id: 'yazh',
+      title: 'Sangam Yazh',
+      subtitle: 'Extinct Tamil bow-harp',
+      era: '3rd c. BCE',
+      image: '/hero2.jpeg',
+    },
+    {
+      id: 'rudra-veena',
+      title: 'Rudra Veena',
+      subtitle: 'Dual-gourd Dhrupad chordophone',
+      era: '16th c. CE',
+      image: '/hero1.jpeg',
+    },
+    ...HISTORICAL_INSTRUMENTS.filter(
+      (i) => i.id !== 'yazh' && i.id !== 'rudra-veena'
+    )
+      .slice(0, 4)
+      .map((i) => ({
+        id: i.id,
+        title: i.name,
+        subtitle: i.categoryLabel.split('(')[0].trim(),
+        era: i.century,
+        image: i.image,
+      })),
+  ];
+
   return (
-    <div className="w-full bg-[#0a0b0e] text-[#f0f2f5] font-sans selection:bg-white/20 selection:text-white">
-      
-      {/* HERO SECTION CONTAINER */}
-      <section className="relative w-full min-h-[90vh] lg:h-screen lg:max-h-[1080px] flex flex-col justify-between px-4 sm:px-10 lg:px-20 pt-6 sm:pt-8 pb-8 sm:pb-12 overflow-hidden bg-[#0a0b0e]">
-        
-        {/* TOP EDITORIAL NAVBAR */}
-        <header className="relative z-30 flex items-center justify-between w-full max-w-[1400px] mx-auto text-[11px] sm:text-[13px] tracking-[0.08em] text-[#8e95a5] font-normal select-none mb-4 sm:mb-0">
-          {/* Left Links */}
-          <div className="flex items-center gap-4 sm:gap-10">
-            <button 
-              onClick={() => onNavigate('scanner')}
-              className="hover:text-white transition-colors duration-200 text-left cursor-pointer uppercase text-[10px] sm:text-xs font-semibold tracking-wider"
-            >
-              AI Scanner
-            </button>
-            <button 
-              onClick={() => onNavigate('knowledge')}
-              className="hover:text-white transition-colors duration-200 text-left cursor-pointer hidden md:inline uppercase text-[10px] sm:text-xs font-semibold tracking-wider"
-            >
-              Natya Shastra
-            </button>
+    <section className="w-full border-b border-[#efe9de]/[0.08] bg-[#161513]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-10 sm:pb-14 space-y-12">
+        {/* Asymmetric Editorial Hero */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <p className="text-[12px] font-mono text-[#d4a359] tracking-[0.02em]">
+              Digital sound archive for museum exhibits
+            </p>
+
+            <h1 className="font-serif text-[40px] sm:text-[56px] lg:text-[64px] leading-[1.04] tracking-[-0.02em] text-[#efe9de]">
+              Hear what the museum keeps behind glass
+            </h1>
+
+            <p className="text-[16px] sm:text-[18px] leading-[1.6] text-[#aaa398] max-w-[36rem]">
+              Identify a silent historical Indian instrument from any photograph or gallery carving, hear its nearest reconstructed timbre, and play it yourself.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={scrollToScanner}
+                className="h-11 px-5 rounded-[10px] bg-[#efe9de] text-[#12110f] text-[14px] font-medium flex items-center gap-2 hover:bg-white active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+              >
+                <ScanLine className="w-4 h-4 stroke-[1.5]" />
+                <span>Identify an instrument</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('studio')}
+                className="h-11 px-5 rounded-[10px] bg-[#1c1a18] text-[#efe9de] border border-[#efe9de]/10 text-[14px] font-medium flex items-center gap-2 hover:bg-[#262421] active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+              >
+                <Play className="w-4 h-4 stroke-[1.5]" />
+                <span>Open Play Studio</span>
+              </button>
+            </div>
           </div>
 
-          {/* Center Brand Title */}
-          <div 
-            className="font-serif text-sm sm:text-lg font-bold tracking-[0.14em] text-white uppercase text-center" 
-            style={{ fontFamily: "'Cinzel', serif" }}
-          >
-            Echoes of India
+          {/* Right Gallery Frame */}
+          <div className="lg:col-span-5">
+            <div className="relative aspect-[4/3] lg:aspect-[5/4] rounded-[16px] overflow-hidden bg-[#12110f] border border-[#efe9de]/[0.08]">
+              <img
+                src="/musician.png"
+                alt="Classical Indian musician playing a stringed instrument"
+                className="w-full h-full object-contain object-bottom pt-4 px-4"
+                style={{
+                  maskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)',
+                  WebkitMaskImage: 'linear-gradient(to bottom, #000 82%, transparent 100%)',
+                }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = '/instruments/rudra-veena.jpg';
+                }}
+              />
+            </div>
           </div>
+        </div>
 
-          {/* Right Links */}
-          <div className="flex items-center gap-4 sm:gap-10 justify-end">
-            <button 
-              onClick={() => onNavigate('studio')}
-              className="hover:text-white transition-colors duration-200 text-right cursor-pointer hidden md:inline uppercase text-[10px] sm:text-xs font-semibold tracking-wider"
-            >
-              Live Studio
-            </button>
-            <button 
+        {/* Netflix / Spotify Horizontal Gallery Shelf */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[15px] font-sans font-medium text-[#efe9de]">
+              From the collection
+            </h2>
+            <button
+              type="button"
               onClick={() => onNavigate('archive')}
-              className="hover:text-white transition-colors duration-200 text-right cursor-pointer uppercase text-[10px] sm:text-xs font-semibold tracking-wider"
+              className="text-[13px] text-[#aaa398] hover:text-[#efe9de] flex items-center gap-1 transition-colors duration-150 cursor-pointer"
             >
-              Archive
+              <span>View all exhibits</span>
+              <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
             </button>
           </div>
-        </header>
 
-        {/* DESKTOP GIANT TYPOGRAPHY: "BHARAT" + "ECHOES" */}
-        <div className="hidden lg:block absolute top-[6%] left-0 w-full text-center pointer-events-none select-none z-[1] overflow-hidden px-2">
-          <h1 
-            className="font-serif font-black text-[clamp(4.5rem,15vw,20rem)] tracking-[0.18em] leading-[0.85] text-transparent bg-clip-text ml-[0.18em] opacity-90"
-            style={{
-              fontFamily: "'Cinzel', serif",
-              backgroundImage: 'linear-gradient(180deg, #ffffff 15%, #9da4b0 60%, rgba(50, 55, 68, 0.3) 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            BHARAT
-          </h1>
-          <span 
-            className="absolute right-[12vw] top-[74%] font-serif font-normal text-[clamp(1.2rem,3.2vw,4rem)] tracking-[0.28em] text-[#c4cad4] uppercase"
-            style={{ fontFamily: "'Cinzel', serif" }}
-          >
-            ECHOES
-          </span>
-        </div>
-
-        {/* MOBILE HERO HEADER & INTRO (Flows cleanly without overlapping on small screens) */}
-        <div className="block lg:hidden text-center my-4 space-y-1.5 z-20">
-          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#8e95a5] block">
-            Acoustic Heritage of Bharat
-          </span>
-          <h1 
-            className="font-serif font-extrabold text-3xl sm:text-5xl text-white tracking-[0.08em] uppercase"
-            style={{ fontFamily: "'Cinzel', serif" }}
-          >
-            Echoes of India
-          </h1>
-          <p className="text-xs text-[#9da4b0] max-w-md mx-auto leading-relaxed px-4">
-            Resurrecting rare &amp; ancient Indian instruments through AI organology and physical timbre synthesis.
-          </p>
-        </div>
-
-        {/* CENTRAL MAESTRO ARTWORK */}
-        {/* On desktop: position absolute layered behind side cards. On mobile: centered fluid hero visual */}
-        <div className="relative lg:absolute lg:bottom-0 lg:left-1/2 lg:-translate-x-1/2 w-full max-w-[340px] sm:max-w-[480px] lg:max-w-[850px] mx-auto h-[260px] sm:h-[360px] lg:h-[82vh] z-[10] flex justify-center items-end pointer-events-none my-2 lg:my-0">
-          <img 
-            src="/musician.png" 
-            alt="Classical Indian Musician"
-            className="h-full w-auto max-w-full object-contain drop-shadow-[0_20px_50px_rgba(0,0,0,0.95)] transform scale-100 sm:scale-105 lg:scale-125 origin-bottom"
-            style={{
-              maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)'
-            }}
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = '/instruments/rudra-veena.jpg';
-            }}
-          />
-        </div>
-
-        {/* ACTION CTA ON MOBILE */}
-        <div className="flex lg:hidden items-center justify-center gap-3 z-20 my-3">
-          <button
-            onClick={() => {
-              const el = document.getElementById('main-suite-section');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-              else onNavigate('scanner');
-            }}
-            className="px-5 py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center gap-2 shadow-xl active:scale-95 transition-all touch-manipulation"
-          >
-            <Scan className="w-3.5 h-3.5" />
-            <span>Scan Instrument</span>
-          </button>
-          <button
-            onClick={() => onNavigate('studio')}
-            className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/15 text-white font-semibold text-xs flex items-center gap-1.5 active:scale-95 transition-all touch-manipulation"
-          >
-            <Music2 className="w-3.5 h-3.5 text-white/80" />
-            <span>Play Studio</span>
-          </button>
-        </div>
-
-        {/* SIDE STORY CARDS / FEATURED SPOTLIGHTS */}
-        {/* On desktop: positioned at bottom left & right corners. On mobile: responsive grid cards */}
-        <div className="relative z-[20] grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-row justify-between items-stretch lg:items-end w-full max-w-[1400px] mx-auto gap-3 sm:gap-6 mt-2 lg:mt-0">
-          
-          {/* Left Spotlight: Galaxy of Musicians / Voices of Heritage */}
-          <div 
-            onClick={() => onSelectSample('rudra-veena')}
-            className="group cursor-pointer bg-[#12141a]/90 sm:bg-[#12141a]/70 lg:bg-transparent lg:hover:bg-[#12141a]/40 p-3 lg:p-0 rounded-2xl lg:rounded-none border border-white/10 lg:border-none backdrop-blur-md max-w-full sm:max-w-[320px] lg:max-w-[300px] w-full space-y-2 transition-all"
-          >
-            <div className="w-full h-[120px] sm:h-[150px] lg:h-[170px] rounded-xl lg:rounded-sm overflow-hidden border border-white/10 shadow-[0_10px_25px_rgba(0,0,0,0.6)] relative bg-black/40">
-              <img 
-                src="/hero1.jpeg" 
-                alt="Galaxy of Musicians" 
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-              />
-              <span className="absolute top-2 left-2 text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-black/70 text-white border border-white/15">
-                Classical Ensemble
-              </span>
-            </div>
-            
-            <div className="space-y-0.5">
-              <div className="flex items-center justify-between">
-                <h2 className="font-serif text-sm sm:text-base font-bold text-white tracking-wide group-hover:text-white/90" style={{ fontFamily: "'Cinzel', serif" }}>
-                  Voices of Heritage
-                </h2>
-                <ArrowRight className="w-3.5 h-3.5 text-white/50 group-hover:translate-x-1 transition-transform" />
-              </div>
-              <p className="text-[11px] text-[#8e95a5] leading-relaxed line-clamp-2">
-                Raja Ravi Varma's iconic portrayal of diverse Indian chordophones and traditional ensembles.
-              </p>
-            </div>
+          <div className="flex gap-4 overflow-x-auto no-scrollbar pb-1">
+            {curatedShelf.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectSample(item.id)}
+                className="group shrink-0 w-[220px] sm:w-[240px] rounded-[12px] bg-[#1c1a18] border border-[#efe9de]/[0.08] hover:border-[#efe9de]/20 hover:bg-[#262421] p-2.5 text-left transition-colors duration-150 cursor-pointer"
+              >
+                <div className="aspect-[16/10] rounded-[8px] overflow-hidden bg-[#12110f] mb-3">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-150"
+                  />
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[14px] font-medium text-[#efe9de] truncate">
+                    {item.title}
+                  </span>
+                  <span className="text-[11px] font-mono text-[#8a847a] shrink-0 tabular-nums">
+                    {item.era}
+                  </span>
+                </div>
+                <p className="text-[12px] text-[#8a847a] truncate mt-0.5">
+                  {item.subtitle}
+                </p>
+              </button>
+            ))}
           </div>
-
-          {/* Right Spotlight: Ancient Yazh / Celestial Sangam Yazh */}
-          <div 
-            onClick={() => onSelectSample('yazh')}
-            className="group cursor-pointer bg-[#12141a]/90 sm:bg-[#12141a]/70 lg:bg-transparent lg:hover:bg-[#12141a]/40 p-3 lg:p-0 rounded-2xl lg:rounded-none border border-white/10 lg:border-none backdrop-blur-md max-w-full sm:max-w-[320px] lg:max-w-[300px] w-full space-y-2 transition-all"
-          >
-            {/* Desktop: Title on top */}
-            <div className="space-y-0.5 hidden lg:block">
-              <div className="flex items-center justify-between">
-                <h2 className="font-serif text-sm sm:text-base font-bold text-white tracking-wide group-hover:text-white/90" style={{ fontFamily: "'Cinzel', serif" }}>
-                  Celestial Sangam Yazh
-                </h2>
-                <ArrowRight className="w-3.5 h-3.5 text-white/50 group-hover:translate-x-1 transition-transform" />
-              </div>
-              <p className="text-[11px] text-[#8e95a5] leading-relaxed line-clamp-2">
-                Ancient Sangam bards and Amaravati harpists invoking sacred panns with the celestial open harp.
-              </p>
-            </div>
-
-            <div className="w-full h-[120px] sm:h-[150px] lg:h-[170px] rounded-xl lg:rounded-sm overflow-hidden border border-white/10 shadow-[0_10px_25px_rgba(0,0,0,0.6)] relative bg-black/40">
-              <img 
-                src="/hero2.jpeg" 
-                alt="Celestial Sangam Yazh" 
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-              />
-              <span className="absolute top-2 left-2 text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-black/70 text-white border border-white/15">
-                Sangam Harps
-              </span>
-            </div>
-
-            {/* Mobile: Title below */}
-            <div className="space-y-0.5 block lg:hidden">
-              <div className="flex items-center justify-between">
-                <h2 className="font-serif text-sm sm:text-base font-bold text-white tracking-wide" style={{ fontFamily: "'Cinzel', serif" }}>
-                  Celestial Sangam Yazh
-                </h2>
-                <ArrowRight className="w-3.5 h-3.5 text-white/50 group-hover:translate-x-1 transition-transform" />
-              </div>
-              <p className="text-[11px] text-[#8e95a5] leading-relaxed line-clamp-2">
-                Ancient Sangam bards and Amaravati harpists invoking sacred panns with the celestial open harp.
-              </p>
-            </div>
-          </div>
-
         </div>
-
-      </section>
-
-      {/* ANCHOR TARGET FOR SMOOTH SCROLL */}
-      <div id="main-suite-section" />
-
-    </div>
+      </div>
+    </section>
   );
 };

@@ -1,25 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { 
-  Camera, 
-  CameraOff, 
-  Sparkles, 
-  Sliders, 
-  Volume2, 
-  Radio, 
-  Music, 
-  Info,
-  Waves,
-  Zap,
-  Activity
-} from 'lucide-react';
+import { Camera, CameraOff, Volume2, Radio } from 'lucide-react';
 import { Instrument } from '../../types';
 import { HISTORICAL_INSTRUMENTS } from '../../data/instrumentsData';
-import { 
-  karplusEngine, 
-  InstrumentStringPreset, 
-  RAGA_SCALES, 
-  RagaScale 
-} from '../../services/KarplusStrongEngine';
+import { karplusEngine, RAGA_SCALES, RagaScale } from '../../services/KarplusStrongEngine';
 import { StringPhysics, PluckEvent } from '../../services/StringPhysics';
 import { HandTracker, TrackedHandPoint } from '../../services/HandTracker';
 
@@ -31,9 +14,8 @@ interface InteractiveGestureStringInstrumentProps {
 
 export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStringInstrumentProps> = ({
   instrument,
-  onSelectInstrument
+  onSelectInstrument,
 }) => {
-  // State
   const [selectedInst, setSelectedInst] = useState<Instrument>(instrument);
   const [isCameraActive, setIsCameraActive] = useState<boolean>(false);
   const [trackingStatus, setTrackingStatus] = useState<'ready' | 'loading' | 'tracking' | 'error' | 'no_hand'>('ready');
@@ -42,11 +24,9 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
   const [isDroneOn, setIsDroneOn] = useState<boolean>(() => karplusEngine.isDroneActive());
   const [selectedRaga, setSelectedRaga] = useState<RagaScale>(RAGA_SCALES[0]);
   const [sensitivity, setSensitivity] = useState<number>(1.2);
-  const [decaySeconds, setDecaySeconds] = useState<number>(2.8);
   const [fretModulation, setFretModulation] = useState<boolean>(true);
   const [lastPluckInfo, setLastPluckInfo] = useState<PluckEvent | null>(null);
 
-  // Refs
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -56,7 +36,6 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
   const latestTrackedPointRef = useRef<TrackedHandPoint | null>(null);
   const animFrameIdRef = useRef<number>(0);
 
-  // Sync state when instrument prop changes
   useEffect(() => {
     setSelectedInst(instrument);
     if (physicsRef.current) {
@@ -64,10 +43,9 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
     }
   }, [instrument]);
 
-  // Initialize StringPhysics
   useEffect(() => {
     const initialWidth = containerRef.current?.clientWidth || 800;
-    const initialHeight = Math.min(560, Math.max(420, window.innerHeight * 0.55));
+    const initialHeight = Math.min(520, Math.max(380, window.innerHeight * 0.5));
 
     const physics = new StringPhysics(initialWidth, initialHeight, selectedInst);
     physics.sensitivity = sensitivity;
@@ -83,7 +61,6 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
     };
   }, []);
 
-  // Update physics settings when sensitivity or modulation changes
   useEffect(() => {
     if (physicsRef.current) {
       physicsRef.current.sensitivity = sensitivity;
@@ -91,9 +68,8 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
     }
   }, [sensitivity, fretModulation]);
 
-  // Handle switching instrument
   const handleInstrumentChange = (instId: string) => {
-    const found = HISTORICAL_INSTRUMENTS.find(i => i.id === instId);
+    const found = HISTORICAL_INSTRUMENTS.find((i) => i.id === instId);
     if (found) {
       setSelectedInst(found);
       if (physicsRef.current) {
@@ -105,19 +81,16 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
     }
   };
 
-  // Audio Context Unlock
   const handleEnableAudio = () => {
     karplusEngine.init();
     setIsAudioReady(true);
   };
 
-  // Toggle Tanpura Drone
   const handleToggleDrone = () => {
     const active = karplusEngine.toggleTanpuraDrone(130.81);
     setIsDroneOn(active);
   };
 
-  // Toggle Webcam Gesture Tracking
   const toggleCamera = async () => {
     handleEnableAudio();
 
@@ -140,12 +113,10 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
           }
         },
         onFpsUpdate: (val) => setFps(val),
-        onStatusChange: (status) => setTrackingStatus(status)
+        onStatusChange: (status) => setTrackingStatus(status),
       });
 
-      const w = canvasRef.current.width;
-      const h = canvasRef.current.height;
-      tracker.setDimensions(w, h);
+      tracker.setDimensions(canvasRef.current.width, canvasRef.current.height);
       trackerRef.current = tracker;
 
       const started = await tracker.start(videoRef.current);
@@ -153,11 +124,10 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
     }
   };
 
-  // Resize Canvas to Container Dimensions
   const handleResize = useCallback(() => {
     if (!containerRef.current || !canvasRef.current) return;
     const w = containerRef.current.clientWidth;
-    const h = Math.min(580, Math.max(420, Math.round(w * 0.65)));
+    const h = Math.min(520, Math.max(380, Math.round(w * 0.6)));
 
     canvasRef.current.width = w;
     canvasRef.current.height = h;
@@ -176,7 +146,6 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
     return () => window.removeEventListener('resize', handleResize);
   }, [handleResize]);
 
-  // Main Canvas Render Animation Loop (60 FPS)
   useEffect(() => {
     let lastTime = performance.now();
 
@@ -190,18 +159,15 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
         if (ctx) {
           ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-          // 1. Background shading
           if (!isCameraActive) {
-            ctx.fillStyle = '#0a0b0e';
+            ctx.fillStyle = '#12110f';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
           }
 
-          // 2. Render Fretboard Strings & Particles
           if (physicsRef.current) {
             physicsRef.current.render(ctx, dt);
           }
 
-          // 3. Render Fingertip Reticle & Ghost Trajectory Trail
           if (isCameraActive && trackerRef.current) {
             trackerRef.current.renderReticle(ctx, latestTrackedPointRef.current);
           }
@@ -215,7 +181,6 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
     return () => cancelAnimationFrame(animFrameIdRef.current);
   }, [isCameraActive]);
 
-  // Mouse / Touch Pointer Fallback Listeners
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     handleEnableAudio();
     if (isCameraActive) return;
@@ -230,168 +195,113 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
     physicsRef.current.processTrackingPoint(x, y, performance.now());
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    handlePointerMove(e);
-  };
-
-  // Get description of physical acoustic model
   const getPhysicalAcousticDescription = (instId: string) => {
     switch (instId) {
       case 'yazh':
-        return '🪵 Silk String Damping • Jackfruit Boat Soundbox (185 Hz) • Warm Organic Parchment Attack';
+        return 'Silk string damping · Jackfruit resonator (185 Hz) · Parchment attack';
       case 'rudra-veena':
-        return '🥥 Dual Bottle-Gourd Helmholtz Cavity (95 Hz) • Wide Bone Jivari Overtone Dispersion • Sub-Bass Rumble';
+        return 'Dual bottle-gourd cavity (95 Hz) · Wide bone jivari overtone dispersion';
       case 'mayuri-veena':
-        return '🦚 30-String Sympathetic Tarab Reverb Halo • Bowed Slip-Stick Friction • Peacock Parchment Chest';
+        return 'Sympathetic tarab resonance · Bowed slip-stick friction';
       case 'kinnera':
-        return '🐝 Tri-Cavity Gourd Formant (160 Hz) • Beeswax-Fret Contact Buzz • Snappy Folk Plectrum Impulse';
+        return 'Tri-cavity gourd formant (160 Hz) · Beeswax fret contact buzz';
       case 'morchang':
-        return '👄 Spring-Steel Lamella Twang • Oral Cavity Formant Filters (F₁: 380-900Hz, F₂: 1100-2800Hz)';
+        return 'Spring-steel lamella · Oral cavity formant filters';
       case 'jal-tarang':
-        return '🥣 Multi-Modal Bessel Ceramic Chime (f₀, 2.76f₀, 5.4f₀) • Pure Water-Damped Viscous Resonance';
+        return 'Multi-modal ceramic chime · Water-damped viscous resonance';
       case 'pakhawaj':
-        return '🥁 Bayan Wheat-Dough Sub-Bass Slide (110→60Hz) • Dayan Iron-Oxide Syahi Ringing Bessel Mode';
+        return 'Wheat-dough bass slide · Syahi Bessel harmonic modes';
       case 'ravanahatha':
-        return '🔔 Coconut Spike Fiddle • High Nasal Bowed Friction • Rhythmic Ghungroo Bell Chimes';
+        return 'Coconut spike fiddle · Nasal bowed friction';
       case 'pena':
-        return '🥥 Meitei Coconut Membrane Fiddle • Slender Bamboo Spike Resonator • Bronze Bell Ring';
+        return 'Coconut membrane fiddle · Bamboo spike resonator';
       case 'algoza':
       case 'nagfani':
-        return '🪈 Cylindrical Aerophone Waveguide • Breath Flutter & Lip-Reed Natural Harmonic Series';
+        return 'Cylindrical aerophone waveguide · Breath and lip-reed harmonics';
       case 'pinaka-veena':
-        return '🏹 Bowed Monochord Friction • Flexible Hardwood Stave & Bottom Resonator Gourd (145 Hz)';
+        return 'Bowed monochord · Flexible stave and bottom gourd (145 Hz)';
       default:
-        return '🪕 Wide Jivari Flat Bridge Overtones • Resonant Gourd Body Filter • Dynamic Velocity Envelope';
+        return 'Jivari flat-bridge overtones · Resonant body filter';
     }
   };
 
   return (
-    <div className="space-y-5 max-w-4xl w-full mx-auto select-none">
-      
-      {/* Hidden WebCam Video Stream for MediaPipe Frame Capture */}
-      <video
-        ref={videoRef}
-        playsInline
-        muted
-        autoPlay
-        className="hidden"
-      />
+    <div className="max-w-4xl w-full mx-auto">
+      <video ref={videoRef} playsInline muted autoPlay className="hidden" />
 
-      {/* HEADER & CONTROLS TOOLBAR */}
-      <div className="bg-[#12141a]/95 border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
-        
-        {/* Top Status Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div className="bg-[#1c1a18] border border-[#efe9de]/[0.08] rounded-[16px] p-5 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#efe9de]/[0.08]">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold mb-1">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              <span>AI Gesture Tracking & Physical Acoustics</span>
-            </div>
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-              <span>{selectedInst.name}</span>
-              <span className="text-xs font-normal font-sans text-[#8e95a5] px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10">
-                {selectedInst.categoryLabel.split('(')[0]}
-              </span>
+            <h2 className="font-serif text-[26px] text-[#efe9de]">
+              {selectedInst.name} hand tracking
             </h2>
-            <p className="text-xs text-[#9da4b0] max-w-xl mt-1 leading-relaxed">
-              Pluck and gesture in the air with your index fingertip. Each instrument synthesizes distinct physical acoustics (gourd cavities, silk damping, oral formants, syahi bell modes).
+            <p className="text-[13px] text-[#aaa398] max-w-xl mt-0.5">
+              Pluck in the air using your webcam fingertip or drag directly across the strings.
             </p>
           </div>
 
-          {/* Action Button Controls */}
           <div className="flex items-center flex-wrap gap-2">
-            {/* Webcam Gesture Tracker Toggle */}
             <button
+              type="button"
               onClick={toggleCamera}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer ${
+              className={`h-9 px-3.5 rounded-[8px] text-[12px] font-medium flex items-center gap-2 transition-colors duration-150 cursor-pointer ${
                 isCameraActive
-                  ? 'bg-emerald-500 text-black shadow-emerald-500/20'
-                  : 'bg-white text-black hover:bg-neutral-200'
+                  ? 'bg-[#4cc38a] text-[#12110f]'
+                  : 'bg-[#efe9de] text-[#12110f] hover:bg-white'
               }`}
             >
-              {isCameraActive ? <Camera className="w-4 h-4" /> : <CameraOff className="w-4 h-4" />}
-              <span>{isCameraActive ? 'Webcam Tracking ON' : 'Enable Webcam Gestures'}</span>
+              {isCameraActive ? <Camera className="w-4 h-4 stroke-[1.5]" /> : <CameraOff className="w-4 h-4 stroke-[1.5]" />}
+              <span>{isCameraActive ? 'Camera active' : 'Enable webcam'}</span>
             </button>
 
-            {/* Tanpura Drone Bed */}
             <button
+              type="button"
               onClick={handleToggleDrone}
-              className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all active:scale-95 cursor-pointer ${
+              className={`h-9 px-3.5 rounded-[8px] text-[12px] font-medium flex items-center gap-2 border transition-colors duration-150 cursor-pointer ${
                 isDroneOn
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-sm'
-                  : 'bg-white/5 hover:bg-white/10 text-[#8e95a5] border-white/10'
+                  ? 'bg-[#d4a359] text-[#12110f] border-[#d4a359]'
+                  : 'bg-[#161513] text-[#aaa398] border-[#efe9de]/[0.08] hover:text-[#efe9de]'
               }`}
-              title="Toggle Sa-Pa Tanpura Drone Accompaniment"
             >
-              <Radio className={`w-3.5 h-3.5 ${isDroneOn ? 'animate-pulse text-amber-400' : ''}`} />
-              <span className="hidden sm:inline">Tanpura Drone</span>
+              <Radio className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>Tanpura</span>
             </button>
           </div>
         </div>
 
-        {/* Physical Acoustic Engine HUD Pill */}
-        <div className="bg-white/5 border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-amber-300 font-mono text-[11px] overflow-hidden text-ellipsis whitespace-nowrap">
-            <Waves className="w-4 h-4 text-amber-400 flex-shrink-0" />
-            <span className="font-semibold text-white">Physical Model:</span>
-            <span className="text-[#c9d1d9] truncate">{getPhysicalAcousticDescription(selectedInst.id)}</span>
-          </div>
-          <span className="hidden sm:inline-flex px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider">
-            Active
+        {/* Status Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[12px] bg-[#161513] px-3.5 py-2.5 rounded-[10px] border border-[#efe9de]/[0.06]">
+          <span className="text-[#aaa398] truncate">
+            {getPhysicalAcousticDescription(selectedInst.id)}
           </span>
-        </div>
 
-        {/* Live Tracking HUD Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-xs bg-black/40 p-2.5 sm:p-3 rounded-xl border border-white/5">
-          <div className="flex items-center gap-3">
-            {/* Hand Status Pill */}
-            <div className="flex items-center gap-1.5 font-mono text-[11px]">
-              <span className={`w-2 h-2 rounded-full ${
-                !isCameraActive
-                  ? 'bg-blue-400'
-                  : trackingStatus === 'tracking'
-                  ? 'bg-emerald-400 animate-ping'
-                  : trackingStatus === 'loading'
-                  ? 'bg-amber-400 animate-pulse'
-                  : 'bg-red-400'
-              }`} />
-              <span className="text-white font-medium">
-                {!isCameraActive
-                  ? 'Pointer Mode (Hover/Drag Canvas)'
-                  : trackingStatus === 'tracking'
-                  ? 'Index Fingertip Tracked'
-                  : trackingStatus === 'loading'
-                  ? 'Initializing MediaPipe...'
-                  : 'Searching for Hand...'}
-              </span>
-            </div>
+          <div className="flex items-center gap-3 font-mono text-[11px] shrink-0">
+            <span className="text-[#efe9de]">
+              {!isCameraActive
+                ? 'Pointer mode'
+                : trackingStatus === 'tracking'
+                ? `Tracking · ${fps} fps`
+                : trackingStatus === 'loading'
+                ? 'Loading tracker'
+                : 'Waiting for hand'}
+            </span>
 
-            {isCameraActive && (
-              <span className="text-[10px] font-mono text-[#64748b] bg-white/5 px-2 py-0.5 rounded">
-                {fps} FPS
+            {lastPluckInfo && (
+              <span className="text-[#d4a359] tabular-nums">
+                {lastPluckInfo.noteName} ({lastPluckInfo.frequency} Hz)
               </span>
             )}
           </div>
-
-          {/* Last Pluck Swara Display */}
-          {lastPluckInfo && (
-            <div className="flex items-center gap-2 font-mono text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-lg animate-fade-in">
-              <span>Plucked: <strong>{lastPluckInfo.noteName}</strong></span>
-              <span className="text-[#8e95a5]">({lastPluckInfo.frequency} Hz)</span>
-              <span className="text-[10px] text-emerald-400">Vel: {Math.round(lastPluckInfo.velocity * 100)}%</span>
-            </div>
-          )}
         </div>
 
-        {/* 🪕 INTERACTIVE CANVAS VIEWPORT */}
+        {/* Interactive Canvas */}
         <div
           ref={containerRef}
-          className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/20 shadow-2xl bg-black flex items-center justify-center group"
-          style={{ minHeight: '420px' }}
+          className="relative w-full rounded-[12px] overflow-hidden border border-[#efe9de]/[0.08] bg-[#12110f] flex items-center justify-center"
+          style={{ minHeight: '380px' }}
         >
-          {/* Mirrored Webcam Video Feed Layer (when active) */}
           {isCameraActive && (
-            <div className="absolute inset-0 pointer-events-none opacity-40">
+            <div className="absolute inset-0 pointer-events-none opacity-35">
               <video
                 ref={(el) => {
                   if (el && videoRef.current && videoRef.current.srcObject) {
@@ -401,90 +311,81 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
                 autoPlay
                 playsInline
                 muted
-                className="w-full h-full object-cover transform -scale-x-100"
+                className="w-full h-full object-cover -scale-x-100"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/70" />
             </div>
           )}
 
-          {/* Interactive Physics & Tracking Canvas */}
           <canvas
             ref={canvasRef}
             onPointerMove={handlePointerMove}
-            onPointerDown={handlePointerDown}
-            className="relative z-10 w-full h-full cursor-crosshair touch-manipulation"
+            onPointerDown={handlePointerMove}
+            className="relative z-10 w-full h-full cursor-crosshair"
           />
 
-          {/* Audio Unlock Banner if needed */}
           {!isAudioReady && (
-            <div className="absolute inset-0 z-30 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3">
-              <Volume2 className="w-10 h-10 text-white animate-bounce" />
-              <p className="font-serif text-lg font-bold text-white">
-                Initialize Physical Acoustic Engine
+            <div className="absolute inset-0 z-30 bg-[#12110f]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center space-y-3">
+              <Volume2 className="w-7 h-7 text-[#efe9de] stroke-[1.5]" />
+              <p className="text-[14px] text-[#efe9de]">
+                Initialize acoustic engine to hear strings
               </p>
               <button
+                type="button"
                 onClick={handleEnableAudio}
-                className="px-6 py-3 rounded-xl bg-white text-black font-bold text-xs hover:bg-neutral-200 transition-all shadow-xl active:scale-95 cursor-pointer"
+                className="h-9 px-4 rounded-[8px] bg-[#efe9de] text-[#12110f] text-[13px] font-medium hover:bg-white cursor-pointer"
               >
-                Click to Start Sound Engine
+                Start audio
               </button>
             </div>
           )}
 
-          {/* Bottom HUD Overlay Instruction */}
-          <div className="absolute bottom-2 left-4 right-4 z-20 flex items-center justify-between text-[10px] sm:text-[11px] font-mono text-[#64748b] pointer-events-none bg-black/40 px-3 py-1 rounded-full backdrop-blur-sm">
-            <span>👋 {isCameraActive ? 'Wave index finger across strings/lanes' : 'Hover / drag pointer horizontally across strings to strum'}</span>
-            <span>↕️ Vertical height modulates microtones & acoustic formants</span>
+          <div className="absolute bottom-2.5 inset-x-3 z-20 flex items-center justify-between text-[11px] font-mono text-[#8a847a] pointer-events-none">
+            <span>
+              {isCameraActive ? 'Move fingertip across strings' : 'Drag across strings to pluck'}
+            </span>
+            <span className="hidden sm:inline">Vertical position shapes pitch</span>
           </div>
         </div>
 
-        {/* STUDIO CUSTOMIZATION PARAMETERS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-          
-          {/* Instrument Preset Selector */}
-          <div className="bg-white/5 p-3 rounded-xl border border-white/5 space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8e95a5] block">
-              Instrument Acoustic Engine
-            </span>
+        {/* Controls */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-[#161513] p-3 rounded-[10px] border border-[#efe9de]/[0.06] space-y-1.5">
+            <span className="text-[11px] text-[#8a847a] block">Instrument</span>
             <select
               value={selectedInst.id}
               onChange={(e) => handleInstrumentChange(e.target.value)}
-              className="w-full bg-[#0a0b0e] border border-white/20 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-white font-medium cursor-pointer"
+              className="w-full bg-[#12110f] border border-[#efe9de]/[0.08] text-[#efe9de] text-[12px] rounded-[6px] px-2.5 h-8 outline-none cursor-pointer"
             >
               {HISTORICAL_INSTRUMENTS.map((inst) => (
-                <option key={inst.id} value={inst.id}>
-                  {inst.name} ({inst.acousticProfile.timbreType})
+                <option key={inst.id} value={inst.id} className="bg-[#12110f]">
+                  {inst.name}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Raga Scale Selector */}
-          <div className="bg-white/5 p-3 rounded-xl border border-white/5 space-y-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8e95a5] block">
-              Classical Raga Scale
-            </span>
+          <div className="bg-[#161513] p-3 rounded-[10px] border border-[#efe9de]/[0.06] space-y-1.5">
+            <span className="text-[11px] text-[#8a847a] block">Raga scale</span>
             <select
               value={selectedRaga.id}
               onChange={(e) => {
                 const found = RAGA_SCALES.find((r) => r.id === e.target.value);
                 if (found) setSelectedRaga(found);
               }}
-              className="w-full bg-[#0a0b0e] border border-white/20 text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-white font-medium cursor-pointer"
+              className="w-full bg-[#12110f] border border-[#efe9de]/[0.08] text-[#efe9de] text-[12px] rounded-[6px] px-2.5 h-8 outline-none cursor-pointer"
             >
               {RAGA_SCALES.map((r) => (
-                <option key={r.id} value={r.id}>
+                <option key={r.id} value={r.id} className="bg-[#12110f]">
                   {r.name}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Velocity Sensitivity Slider */}
-          <div className="bg-white/5 p-3 rounded-xl border border-white/5 space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase text-[#8e95a5]">
-              <span>Pluck Sensitivity</span>
-              <span className="text-white font-mono">{sensitivity.toFixed(1)}x</span>
+          <div className="bg-[#161513] p-3 rounded-[10px] border border-[#efe9de]/[0.06] space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] text-[#8a847a]">
+              <span>Sensitivity</span>
+              <span className="text-[#efe9de] font-mono tabular-nums">{sensitivity.toFixed(1)}x</span>
             </div>
             <input
               type="range"
@@ -493,31 +394,26 @@ export const InteractiveGestureStringInstrument: React.FC<InteractiveGestureStri
               step="0.1"
               value={sensitivity}
               onChange={(e) => setSensitivity(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-white/20 rounded-lg appearance-none cursor-pointer accent-white"
+              className="w-full h-1 bg-[#262421] rounded-full appearance-none cursor-pointer accent-[#d4a359]"
             />
           </div>
 
-          {/* Fret Height Modulation Toggle */}
-          <div className="bg-white/5 p-3 rounded-xl border border-white/5 flex flex-col justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8e95a5] block">
-              Vertical Microtonal Fret
-            </span>
+          <div className="bg-[#161513] p-3 rounded-[10px] border border-[#efe9de]/[0.06] flex flex-col justify-between">
+            <span className="text-[11px] text-[#8a847a] block">Microtonal frets</span>
             <button
+              type="button"
               onClick={() => setFretModulation(!fretModulation)}
-              className={`w-full py-1.5 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              className={`w-full h-8 rounded-[6px] text-[12px] font-medium border transition-colors duration-150 cursor-pointer ${
                 fretModulation
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                  : 'bg-white/5 text-[#8e95a5] border-white/10'
+                  ? 'bg-[#262421] text-[#efe9de] border-[#d4a359]/40'
+                  : 'bg-[#12110f] text-[#8a847a] border-[#efe9de]/[0.08]'
               }`}
             >
-              {fretModulation ? '✓ Fret Stops Active' : 'Fixed Open Strings'}
+              {fretModulation ? 'Fret stops active' : 'Open strings'}
             </button>
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 };

@@ -1,20 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  MonitorPlay, 
-  Maximize, 
-  Minimize, 
-  Play, 
-  Pause, 
-  Volume2, 
-  ChevronLeft, 
-  ChevronRight, 
-  Sparkles, 
-  Music, 
-  BookOpen, 
-  Layers, 
-  MapPin, 
+import {
+  Play,
+  Pause,
+  Volume2,
+  ChevronLeft,
+  ChevronRight,
+  Music2,
   Landmark,
-  Calendar 
+  Calendar,
 } from 'lucide-react';
 import { HISTORICAL_INSTRUMENTS } from '../../data/instrumentsData';
 import { Instrument } from '../../types';
@@ -44,7 +37,6 @@ export const MuseumKiosk: React.FC<MuseumKioskProps> = ({
     setCurrentIndex((prev) => (prev - 1 + HISTORICAL_INSTRUMENTS.length) % HISTORICAL_INSTRUMENTS.length);
   };
 
-  // Auto-cycling timer for hands-off museum kiosk displays
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (isAutoCycling) {
@@ -58,6 +50,8 @@ export const MuseumKiosk: React.FC<MuseumKioskProps> = ({
   }, [isAutoCycling]);
 
   const handleAudition = () => {
+    soundEngine.init();
+    soundEngine.unlockMobileAudio();
     setIsPlayingAudition(true);
     const notes = current.playInterface.notes;
     if (notes && notes.length > 0) {
@@ -84,158 +78,140 @@ export const MuseumKiosk: React.FC<MuseumKioskProps> = ({
   };
 
   return (
-    <div className="space-y-6 select-none">
-      
-      {/* Kiosk Controls Strip */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#12141a] border border-white/10 p-4 rounded-2xl shadow-xl">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center">
-            <MonitorPlay className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-xs uppercase font-bold text-white block tracking-wider" style={{ fontFamily: "'Cinzel', serif" }}>
-              Museum Exhibit Kiosk Mode
-            </span>
-            <span className="text-[11px] text-[#8e95a5]">
-              Interactive high-contrast touchscreen display for heritage institutions & academic kiosks
-            </span>
-          </div>
+    <div className="space-y-6">
+      {/* Header Bar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="font-serif text-[32px] leading-[1.15] text-[#efe9de]">
+            Gallery exhibit kiosk
+          </h2>
+          <p className="text-[13px] text-[#aaa398]">
+            Full-screen display mode for museum floors and listening stations
+          </p>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-          <button
-            onClick={() => setIsAutoCycling(!isAutoCycling)}
-            className={`flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition-all w-full sm:w-auto touch-manipulation ${
-              isAutoCycling
-                ? 'bg-white text-black border-white animate-pulse'
-                : 'bg-white/5 border-white/10 text-[#9da4b0] hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            {isAutoCycling ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{isAutoCycling ? 'Auto Tour: Active' : 'Start Auto Tour'}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsAutoCycling(!isAutoCycling)}
+          className={`h-9 px-4 rounded-[8px] text-[13px] font-medium border flex items-center gap-2 transition-colors duration-150 cursor-pointer ${
+            isAutoCycling
+              ? 'bg-[#d4a359] text-[#12110f] border-[#d4a359]'
+              : 'bg-[#1c1a18] border-[#efe9de]/[0.08] text-[#efe9de] hover:bg-[#262421]'
+          }`}
+        >
+          {isAutoCycling ? <Pause className="w-4 h-4 stroke-[1.5]" /> : <Play className="w-4 h-4 stroke-[1.5]" />}
+          <span>{isAutoCycling ? 'Pause tour' : 'Auto tour'}</span>
+        </button>
       </div>
 
-      {/* Main Large-Format Exhibit Showcase Card */}
-      <div className="relative rounded-3xl overflow-hidden bg-[#12141a] border border-white/10 shadow-2xl p-5 sm:p-8 lg:p-10">
-        
-        {/* Navigation Arrows */}
+      {/* Showcase Card */}
+      <div className="relative rounded-[16px] bg-[#1c1a18] border border-[#efe9de]/[0.08] p-6 sm:p-10">
         <button
+          type="button"
           onClick={prevInstrument}
-          aria-label="Previous Instrument"
-          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-[#0a0b0e]/80 hover:bg-white hover:text-black text-white border border-white/15 flex items-center justify-center transition-all z-20 shadow-xl backdrop-blur-md touch-manipulation"
+          aria-label="Previous instrument"
+          className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[10px] bg-[#12110f]/90 hover:bg-[#262421] text-[#efe9de] border border-[#efe9de]/[0.08] flex items-center justify-center transition-colors duration-150 z-20 cursor-pointer"
         >
-          <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+          <ChevronLeft className="w-5 h-5 stroke-[1.5]" />
         </button>
 
         <button
+          type="button"
           onClick={nextInstrument}
-          aria-label="Next Instrument"
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-[#0a0b0e]/80 hover:bg-white hover:text-black text-white border border-white/15 flex items-center justify-center transition-all z-20 shadow-xl backdrop-blur-md touch-manipulation"
+          aria-label="Next instrument"
+          className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-[10px] bg-[#12110f]/90 hover:bg-[#262421] text-[#efe9de] border border-[#efe9de]/[0.08] flex items-center justify-center transition-colors duration-150 z-20 cursor-pointer"
         >
-          <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+          <ChevronRight className="w-5 h-5 stroke-[1.5]" />
         </button>
 
-        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center px-4 sm:px-8">
-          
-          {/* Visual Showcase */}
-          <div className="lg:col-span-6 space-y-4">
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-black/60 border border-white/10 shadow-2xl group">
+        <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center px-6">
+          <div className="lg:col-span-6 space-y-3">
+            <div className="relative aspect-[4/3] rounded-[12px] overflow-hidden bg-[#12110f] border border-[#efe9de]/[0.08]">
               <img
                 src={current.image}
                 alt={current.name}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-full object-cover"
               />
-              <span className={`absolute top-3 left-3 text-[10px] sm:text-xs font-semibold uppercase px-3 py-1 rounded-full backdrop-blur-md shadow-lg border ${
-                current.status === 'extinct' ? 'bg-red-500/20 text-red-300 border-red-500/40' :
-                current.status === 'rare' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' :
-                'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-              }`}>
+              <span className="absolute top-3 left-3 text-[11px] font-medium capitalize px-2.5 py-0.5 rounded-[6px] bg-[#12110f]/85 text-[#efe9de] border border-[#efe9de]/10">
                 {current.status}
               </span>
             </div>
 
-            {/* Quick Carving Mini Showcase */}
             {current.carvingImage && (
-              <div className="bg-white/[0.03] border border-white/5 rounded-xl p-3 flex items-center gap-3">
+              <div className="bg-[#161513] border border-[#efe9de]/[0.06] rounded-[10px] p-3 flex items-center gap-3">
                 <img
                   src={current.carvingImage}
-                  alt="Temple Carving"
-                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-lg object-cover border border-white/10"
+                  alt="Historical relief"
+                  className="w-12 h-12 rounded-[6px] object-cover border border-[#efe9de]/[0.08]"
                 />
-                <div className="text-xs">
-                  <span className="font-semibold text-white block">Historical Temple Sculpture</span>
-                  <span className="text-[11px] text-[#646c7c]">Archaeological evidence matching this organological form</span>
+                <div className="text-[12px]">
+                  <span className="font-medium text-[#efe9de] block">Temple relief evidence</span>
+                  <span className="text-[#8a847a]">Archaeological parallel for this form</span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Instrument Dossier Content */}
-          <div className="lg:col-span-6 space-y-4 sm:space-y-5">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-mono font-semibold text-[#8e95a5] uppercase tracking-wider">
+          <div className="lg:col-span-6 space-y-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-[12px] font-mono text-[#8a847a] tabular-nums">
+                <span>
                   Exhibit {currentIndex + 1} of {HISTORICAL_INSTRUMENTS.length}
                 </span>
-                <span className="text-[#646c7c]">•</span>
-                <span className="text-xs text-[#8e95a5]">{current.century}</span>
+                <span>·</span>
+                <span>{current.century}</span>
               </div>
-              
-              <h2 className="font-serif text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white" style={{ fontFamily: "'Cinzel', serif" }}>
+
+              <h3 className="font-serif text-[36px] sm:text-[44px] leading-[1.08] text-[#efe9de]">
                 {current.name}
-              </h2>
-              <p className="font-serif text-base sm:text-lg text-white/80 italic mt-0.5">
-                {current.sanskritName}
-              </p>
+              </h3>
+              <p className="text-[15px] text-[#aaa398]">{current.sanskritName}</p>
             </div>
 
-            <p className="text-xs sm:text-sm md:text-base text-[#9da4b0] leading-relaxed">
+            <p className="text-[14px] text-[#aaa398] leading-[1.6]">
               {current.shortDescription}
             </p>
 
-            {/* Present Museums & Classification Pills */}
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="bg-white/5 text-[#d6d9e0] px-3 py-1.5 rounded-xl border border-white/10 flex items-center gap-1.5">
-                <Landmark className="w-3.5 h-3.5 text-amber-400" />
-                <span>Present in: <strong className="text-white">{current.museums && current.museums.length > 0 ? current.museums.join(' • ') : current.region}</strong></span>
+            <div className="flex flex-wrap gap-2 text-[12px] text-[#aaa398]">
+              <span className="bg-[#161513] px-3 py-1.5 rounded-[8px] border border-[#efe9de]/[0.06] flex items-center gap-1.5">
+                <Landmark className="w-3.5 h-3.5 text-[#d4a359] stroke-[1.5]" />
+                <span>
+                  {current.museums?.length ? current.museums.join(' · ') : current.region}
+                </span>
               </span>
-              <span className="bg-white/5 text-[#9da4b0] px-3 py-1.5 rounded-xl border border-white/10 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-white/70" />
+              <span className="bg-[#161513] px-3 py-1.5 rounded-[8px] border border-[#efe9de]/[0.06] flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 stroke-[1.5]" />
                 <span>{current.era}</span>
               </span>
             </div>
 
-            {/* Touch Action Buttons */}
             <div className="pt-2 flex flex-wrap gap-3">
               <button
+                type="button"
                 onClick={handleAudition}
                 disabled={isPlayingAudition}
-                className="flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-xl bg-white text-black font-bold text-xs sm:text-sm hover:bg-white/90 active:scale-95 transition-all shadow-xl touch-manipulation w-full sm:w-auto"
+                className="h-11 px-5 rounded-[10px] bg-[#d4a359] text-[#12110f] text-[14px] font-medium flex items-center gap-2 hover:brightness-105 transition-all duration-150 cursor-pointer"
               >
-                <Volume2 className={`w-4 h-4 sm:w-5 sm:h-5 ${isPlayingAudition ? 'animate-bounce' : ''}`} />
-                <span>{isPlayingAudition ? 'Playing Acoustic Scale...' : 'Audition Sound'}</span>
+                <Volume2 className="w-4 h-4 stroke-[1.5]" />
+                <span>{isPlayingAudition ? 'Playing scale' : 'Hear sound'}</span>
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   onSelectInstrument(current);
                   onNavigate('studio');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="flex items-center justify-center gap-2 px-5 sm:px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs sm:text-sm active:scale-95 transition-all touch-manipulation w-full sm:w-auto"
+                className="h-11 px-5 rounded-[10px] bg-[#efe9de] text-[#12110f] text-[14px] font-medium flex items-center gap-2 hover:bg-white transition-colors duration-150 cursor-pointer"
               >
-                <Music className="w-4 h-4 text-white/80" />
-                <span>Play Live Studio</span>
+                <Music2 className="w-4 h-4 stroke-[1.5]" />
+                <span>Open in Studio</span>
               </button>
             </div>
-
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 };

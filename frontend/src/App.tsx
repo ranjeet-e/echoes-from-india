@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { Navbar, ActiveTab } from './components/Navbar';
-import { HeroSection } from './components/HeroSection';
-import { VisionScanner } from './components/VisionScanner/VisionScanner';
-import { HistoricalPanel } from './components/KnowledgePanel/HistoricalPanel';
-import { VirtualPlayStudio } from './components/VirtualPlayStudio/VirtualPlayStudio';
-import { RhythmGame } from './components/RhythmGame/RhythmGame';
-import { CulturalArchive } from './components/CulturalArchive/CulturalArchive';
-import { MuseumKiosk } from './components/KioskMode/MuseumKiosk';
+import { Volume2, Music2, Gamepad2, BookOpen } from 'lucide-react';
+import { Navbar, ActiveTab } from './Navbar';
+import { HeroSection } from './HeroSection';
+import { VisionScanner } from './VisionScanner/VisionScanner';
+import { HistoricalPanel } from './KnowledgePanel/HistoricalPanel';
+import { VirtualPlayStudio } from './VirtualPlayStudio/VirtualPlayStudio';
+import { RhythmGame } from './RhythmGame/RhythmGame';
+import { CulturalArchive } from './CulturalArchive/CulturalArchive';
+import { MuseumKiosk } from './KioskMode/MuseumKiosk';
 import { HISTORICAL_INSTRUMENTS } from './data/instrumentsData';
 import { Instrument } from './types';
 import { soundEngine } from './services/soundEngine';
@@ -16,6 +17,7 @@ export function App() {
   const [currentInstrument, setCurrentInstrument] = useState<Instrument>(HISTORICAL_INSTRUMENTS[0]);
   const [isDroneActive, setIsDroneActive] = useState<boolean>(false);
   const [masterVolume, setMasterVolume] = useState<number>(0.85);
+  const [isAuditioning, setIsAuditioning] = useState<boolean>(false);
 
   const handleToggleDrone = () => {
     const status = soundEngine.toggleDrone(130.81);
@@ -27,13 +29,42 @@ export function App() {
     if (found) {
       setCurrentInstrument(found);
       setActiveTab('knowledge');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleQuickAudition = () => {
+    if (isAuditioning) return;
+    soundEngine.init();
+    soundEngine.unlockMobileAudio();
+    setIsAuditioning(true);
+
+    const notes = currentInstrument.playInterface.notes;
+    if (notes && notes.length > 0) {
+      notes.slice(0, 4).forEach((note, idx) => {
+        setTimeout(() => {
+          soundEngine.playNote(note.frequency, currentInstrument, 1.0, 0.9);
+          if (idx === Math.min(3, notes.length - 1)) {
+            setTimeout(() => setIsAuditioning(false), 900);
+          }
+        }, idx * 240);
+      });
+    } else if (currentInstrument.playInterface.bols && currentInstrument.playInterface.bols.length > 0) {
+      currentInstrument.playInterface.bols.slice(0, 3).forEach((bol, idx) => {
+        setTimeout(() => {
+          soundEngine.playBol(bol.name, bol.pitch, bol.decay, bol.head);
+          if (idx === Math.min(2, currentInstrument.playInterface.bols!.length - 1)) {
+            setTimeout(() => setIsAuditioning(false), 900);
+          }
+        }, idx * 280);
+      });
+    } else {
+      setIsAuditioning(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0b0e] text-[#f0f2f5] flex flex-col font-sans selection:bg-white/20 selection:text-white pb-20">
-      
-      {/* Sleek Floating Luxury Navigation Dock */}
+    <div className="min-h-screen bg-[#161513] text-[#efe9de] flex flex-col font-sans pb-16">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -43,7 +74,6 @@ export function App() {
         onVolumeChange={setMasterVolume}
       />
 
-      {/* Full-Screen Hero Section (Only on Scanner/Home view) */}
       {activeTab === 'scanner' && (
         <HeroSection
           onNavigate={setActiveTab}
@@ -51,8 +81,10 @@ export function App() {
         />
       )}
 
-      {/* Main Feature Content Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main
+        id="main-suite-section"
+        className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10"
+      >
         {activeTab === 'scanner' && (
           <VisionScanner
             onInstrumentIdentified={setCurrentInstrument}
@@ -91,6 +123,7 @@ export function App() {
             onSelectInstrument={(inst) => {
               setCurrentInstrument(inst);
               setActiveTab('knowledge');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onNavigate={setActiveTab}
           />
@@ -104,35 +137,96 @@ export function App() {
         )}
       </main>
 
-      {/* Minimalist Editorial Footer */}
-      <footer className="border-t border-white/10 bg-[#0a0b0e] py-8 px-6 sm:px-12 text-xs text-[#8e95a5]">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <div className="w-7 h-7 rounded-lg bg-white/10 text-white flex items-center justify-center font-serif font-bold text-xs">
-              ॐ
-            </div>
-            <div>
-              <span className="font-serif font-bold text-white tracking-wider block text-sm" style={{ fontFamily: "'Cinzel', serif" }}>
-                ECHOES OF INDIA
-              </span>
-              <span className="text-[11px] text-[#646c7c] block">
-                Preserving Ancient Indian Musical Heritage through AI Vision &amp; Organological Timbre Synthesis
-              </span>
-            </div>
+      <footer className="border-t border-[#efe9de]/[0.08] bg-[#12110f] py-8 px-4 sm:px-6 lg:px-8 text-[12px] text-[#8a847a]">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="font-serif text-[18px] text-[#efe9de] block">
+              Echoes of India
+            </span>
+            <p className="text-[12px] text-[#8a847a]">
+              Acoustic preservation archive grounded in Natya Shastra and Sangita Ratnakara.
+            </p>
           </div>
-
-          <div className="flex items-center flex-wrap justify-center gap-4 text-center text-[12px] text-[#9da4b0]">
-            <span>Canonical Treatises: <em>Natya Shastra &amp; Sangita Ratnakara</em></span>
-            <span>•</span>
-            <span>Created by <strong>Ranjeet</strong></span>
-          </div>
-
-          <div className="text-[11px] text-[#646c7c]">
-            Digital Heritage &amp; Acoustic Preservation Archive
+          <div className="text-[12px] text-[#8a847a]">
+            Curated by <span className="text-[#efe9de]">Ranjeet</span>
           </div>
         </div>
       </footer>
 
+      {/* Spotify-inspired Now Active Instrument Bar */}
+      <div className="fixed bottom-0 inset-x-0 z-40 h-14 bg-[#12110f]/95 backdrop-blur-md border-t border-[#efe9de]/[0.08] px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto h-full flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('knowledge');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-3 min-w-0 text-left cursor-pointer group"
+          >
+            <img
+              src={currentInstrument.image}
+              alt={currentInstrument.name}
+              className="w-9 h-9 rounded-[6px] object-cover bg-[#1c1a18] border border-[#efe9de]/[0.08] shrink-0"
+            />
+            <div className="min-w-0">
+              <div className="text-[13px] font-medium text-[#efe9de] truncate group-hover:text-white">
+                {currentInstrument.name}
+              </div>
+              <div className="text-[11px] text-[#8a847a] truncate">
+                {currentInstrument.sanskritName} · {currentInstrument.century}
+              </div>
+            </div>
+          </button>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleQuickAudition}
+              className="h-8 px-3 rounded-[8px] bg-[#efe9de] text-[#12110f] text-[12px] font-medium flex items-center gap-1.5 hover:bg-white transition-colors duration-150 cursor-pointer"
+            >
+              <Volume2 className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>{isAuditioning ? 'Playing' : 'Hear sound'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('studio');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hidden sm:flex h-8 px-3 rounded-[8px] bg-[#1c1a18] border border-[#efe9de]/[0.08] text-[#efe9de] text-[12px] font-medium items-center gap-1.5 hover:bg-[#262421] transition-colors duration-150 cursor-pointer"
+            >
+              <Music2 className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>Play</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('game');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hidden sm:flex h-8 px-3 rounded-[8px] bg-[#1c1a18] border border-[#efe9de]/[0.08] text-[#efe9de] text-[12px] font-medium items-center gap-1.5 hover:bg-[#262421] transition-colors duration-150 cursor-pointer"
+            >
+              <Gamepad2 className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>Games</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('knowledge');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hidden md:flex h-8 px-2.5 rounded-[8px] text-[#aaa398] hover:text-[#efe9de] text-[12px] items-center gap-1.5 transition-colors duration-150 cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5 stroke-[1.5]" />
+              <span>Dossier</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
